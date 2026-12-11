@@ -5,11 +5,11 @@ description: Use when creating, fixing, testing, or publishing a userscript (Tam
 
 # Creating userscripts
 
-Scripts live in the public repo `laforcem/userscripts`, one `<name>.user.js` per script at the root.
+Scripts live in the public repo `laforcem/userscripts`, one `<name>.user.js` per script at the root. Clone it or pull first. The repo is public: no account ids or personal data in code or commits.
 
 ## 1. Look at the live page first
 
-Use ego-browser (it has the user's logins) before writing any selector. Sites differ from memory: record the real URL after redirects, and whether a nav item is a link or a button. Prefer ids, ARIA and `data-*` over class names.
+Use ego-browser (it has the user's logins) before writing any selector. Sites differ from memory: record the real URL after redirects, and whether a nav item is a link or a button. Prefer ids, ARIA and `data-*` over class names. For a fix, reproduce the failure first and keep the old layout working.
 
 ## 2. Header
 
@@ -43,7 +43,7 @@ const task = await taskSpace("test userscript");
 const page = task.page("p1");
 await page.cdp("Page.enable");
 await page.cdp("Page.addScriptToEvaluateOnNewDocument", {
-  source: `if (location.hostname === "www.example.com" && window === top) {${source}}`,
+  source: `if (location.hostname === "www.example.com" && window === top) (() => {\n${source}\n})();`,
   runImmediately: true,
 });
 await page.goto("https://www.example.com/", { timeout: 30000 });
@@ -54,6 +54,8 @@ Register it again in every later run. Check each behavior, plus what must NOT ch
 ## 4. Ship
 
 When the user asked to push: commit straight to `main`, no branch or PR, since the update URL reads `main`. Put the `Co-Authored-By` line inside a heredoc message; the commit hook rejects it as a second `-m`.
+
+After pushing, fetch the raw URL and confirm it serves the new `@version`.
 
 ## 5. Report
 
